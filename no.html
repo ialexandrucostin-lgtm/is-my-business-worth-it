@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is it worth it?</title>
+<meta name="claude:search" content="A one-joke website. It asks whether it is worth building a website that tells you whether it is worth building a website, and the answer is always a huge no. Press the button to nest the question one layer deeper and add another black ring to the yellow page. A single-serving site, recursion gag or yes-or-no oracle that only says no.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="no it's not">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#ffd900;color:#000;font:18px/1.35 "Archivo Black",Impact,"Arial Black",sans-serif}
+main{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(18px,4vh,40px);text-align:center;padding:calc(var(--frame,30px) + 16px)}
+#q{margin:0;max-width:44ch;max-height:36vh;overflow-y:auto;font-size:clamp(14px,var(--size,20px),24px)}
+h1{margin:0;font-size:clamp(52px,14.5vw,210px);line-height:.88;letter-spacing:-.04em;font-weight:400}
+button{font:inherit;font-size:16px;line-height:1.25;min-height:52px;padding:12px 20px;background:#000;color:#ffd900;border:0;cursor:pointer;max-width:34ch}
+button:hover{background:#d4200c;color:#fff}
+button:focus-visible{outline:4px solid #d4200c;outline-offset:4px}
+#n{margin:0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <p id="q" aria-live="polite">Is it worth building a website that tells you whether it’s worth building a website that tells you whether it’s worth starting a business?</p>
+  <h1>no it’s not</h1>
+  <button id="more" type="button">ok but is it worth building a website that tells you that?</button>
+  <p id="n">Layer 3</p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let layer = 3;
+
+const show = () => {
+  // layer 1 is the business; every layer above it is another website
+  const text = 'Is it worth ' + 'building a website that tells you whether it’s worth '.repeat(layer - 1) + 'starting a business?';
+  $('q').textContent = text;
+  $('q').scrollTop = 0;
+  $('q').style.setProperty('--size', 26 - layer * 1.5 + 'px');
+  $('n').textContent = 'Layer ' + layer;
+
+  // one black ring per layer, thinner as they pile up
+  const room = Math.min(innerWidth, innerHeight) * .13;
+  const ring = Math.max(1, Math.min(9, room / (layer * 2)));
+  const shown = Math.min(layer, Math.floor(room / (ring * 2)) || 1);
+  const rings = [];
+  for (let i = 1; i <= shown * 2; i++) rings.push(`inset 0 0 0 ${i * ring}px ${i % 2 ? '#000' : '#ffd900'}`);
+  document.querySelector('main').style.boxShadow = rings.join(',');
+  document.querySelector('main').style.setProperty('--frame', shown * 2 * ring + 'px');
+};
+
+$('more').addEventListener('click', () => { layer++; show(); });
+addEventListener('resize', show);
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ layer }));
+const start = d => { if (d?.layer > 3) layer = d.layer; show(); };
+hot?.ready ? hot.ready(start) : start();
+}
+</script>
+</body>
+</html>
